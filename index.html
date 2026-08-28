@@ -1115,44 +1115,24 @@ tr.process-end > td.merged-group-cell{
 }
 
 
-/* ===== スマホ横スクロール操作改善 ===== */
-.unified-scroll{
-  overflow-x:scroll !important;
-  overflow-y:visible !important;
-  -webkit-overflow-scrolling:touch !important;
-  touch-action:pan-x pan-y !important;
-  overscroll-behavior-x:contain;
-}
-
-/* セル上からのスワイプをスクロールとして認識させる */
-.unified-table th,
-.unified-table td{
-  touch-action:pan-x pan-y !important;
-}
-
-/* 入力欄はタップ入力を維持しつつ、ドラッグは横スクロール可能に */
-.unified-table input{
-  touch-action:pan-x pan-y !important;
-}
-
-
-/* ===== iPhone横スクロール最終調整 ===== */
-/* 横スクロールは表のコンテナ1か所だけに集約 */
-html, body, .wrap, .page, .container{
-  overflow-x:hidden !important;
-}
-
+/* ===== iPhone：ネイティブ横スクロール ===== */
 .unified-scroll{
   width:100% !important;
+  max-width:100% !important;
   overflow-x:auto !important;
   overflow-y:visible !important;
   -webkit-overflow-scrolling:touch !important;
-  touch-action:auto !important;
-  overscroll-behavior-x:contain !important;
-  scrollbar-gutter:auto !important;
 }
 
-/* 入力欄やセルで独自touch-actionを指定しない */
+/* 親要素では横スクロールさせず、表の枠内だけで動かす */
+.unified-area,
+.unified-card{
+  width:100% !important;
+  max-width:100% !important;
+  overflow:visible !important;
+}
+
+/* touchmove / touch-action の独自制御はしない */
 .unified-table,
 .unified-table th,
 .unified-table td,
@@ -1737,48 +1717,6 @@ if(sharedState){
   setNow();
   calculateOppositeShift();
 }
-
-
-
-
-(function(){
-  const scroller=document.querySelector(".unified-scroll");
-  if(!scroller) return;
-
-  let startX=0, startY=0, startLeft=0, dragging=false;
-
-  scroller.addEventListener("touchstart",e=>{
-    if(e.touches.length!==1) return;
-    const t=e.touches[0];
-    startX=t.clientX;
-    startY=t.clientY;
-    startLeft=scroller.scrollLeft;
-    dragging=false;
-  },{passive:true});
-
-  scroller.addEventListener("touchmove",e=>{
-    if(e.touches.length!==1) return;
-    const t=e.touches[0];
-    const dx=t.clientX-startX;
-    const dy=t.clientY-startY;
-
-    if(!dragging && Math.abs(dx)>8 && Math.abs(dx)>Math.abs(dy)*1.15){
-      dragging=true;
-      if(document.activeElement && document.activeElement.tagName==="INPUT"){
-        document.activeElement.blur();
-      }
-    }
-
-    if(dragging){
-      scroller.scrollLeft=startLeft-dx;
-      e.preventDefault();
-    }
-  },{passive:false});
-
-  scroller.addEventListener("touchend",()=>{
-    dragging=false;
-  },{passive:true});
-})();
 
 </script>
 </body>
