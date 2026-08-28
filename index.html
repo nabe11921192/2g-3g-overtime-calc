@@ -710,6 +710,22 @@ tr.process-end > td.merged-group-cell{
   }
 }
 
+
+/* 反対直：同一製品2工程の生産数セルを2行結合 */
+#oppRows td.opp-production-merged[rowspan="2"]{
+  height:calc(var(--data-row-h) * 2) !important;
+  min-height:calc(var(--data-row-h) * 2) !important;
+  max-height:calc(var(--data-row-h) * 2) !important;
+  vertical-align:middle !important;
+  border-bottom:3px solid #4b5563 !important;
+}
+
+
+/* 反対直の生産数は出力セルなので白 */
+#oppRows .opp-production{
+  background:#fff !important;
+}
+
 </style>
 </head>
 <body>
@@ -968,13 +984,21 @@ const oppRows=document.getElementById("oppRows");
 let oppHtml="";
 for(let i=0;i<items.length;i++){
   const x=items[i];
+  const isGroupStart = x.group && (i===0 || items[i-1].group !== x.group);
   const nextSameGroup = x.group && i < items.length-1 && items[i+1].group === x.group;
   const isProcessEnd = !x.group || !nextSameGroup;
 
   oppHtml += `<tr class="${isProcessEnd ? 'process-end' : ''}">
-    <td><input class="opposite-input opp-rate" data-i="${i}" inputmode="decimal"></td>
-    <td class="opposite-result opp-production" data-i="${i}"></td>
-    <td class="opposite-result opp-overtime" data-i="${i}"></td>
+    <td><input class="opposite-input opp-rate" data-i="${i}" inputmode="decimal"></td>`;
+
+  // 同一製品2工程は「生産数」を2行結合
+  if(!x.group){
+    oppHtml += `<td class="opposite-result opp-production" data-i="${i}"></td>`;
+  }else if(isGroupStart){
+    oppHtml += `<td class="opposite-result opp-production opp-production-merged" data-i="${i}" rowspan="2"></td>`;
+  }
+
+  oppHtml += `<td class="opposite-result opp-overtime" data-i="${i}"></td>
   </tr>`;
 }
 oppRows.innerHTML=oppHtml;
@@ -1006,7 +1030,10 @@ function getShiftProductionForIndex(i){
 }
 
 function calculateOppositeShift(){
+  // 単独工程
   items.forEach((item,i)=>{
+    if(item.group) return;
+
     const rateEl=document.querySelector(`.opp-rate[data-i="${i}"]`);
     const prodEl=document.querySelector(`.opp-production[data-i="${i}"]`);
     const outEl=document.querySelector(`.opp-overtime[data-i="${i}"]`);
@@ -1016,7 +1043,6 @@ function calculateOppositeShift(){
     const currentShiftProd=getShiftProductionForIndex(i);
 
     let oppositeProduction=NaN;
-
     if(Number.isFinite(plan) && Number.isFinite(currentShiftProd)){
       oppositeProduction=Math.max(0, plan-currentShiftProd);
       prodEl.textContent=Math.round(oppositeProduction);
@@ -1025,12 +1051,60 @@ function calculateOppositeShift(){
     }
 
     if(Number.isFinite(rate) && rate>0 && Number.isFinite(oppositeProduction)){
-      // 反対直の残業＝反対直生産数 ÷ 手入力出来高 − 定時内実働時間
       const overtime=Math.max(0, oppositeProduction/rate - REGULAR_HOURS);
       outEl.textContent=trunc1(overtime);
     }else{
       outEl.textContent="";
     }
+  });
+
+  // 同一製品2工程：反対直の総生産数を出来高比で各工程へ配分して残業算出
+  const groups=[...new Set(items.filter(x=>x.group).map(x=>x.group))];
+
+  groups.forEach(group=>{
+    const idxs=items.map((x,i)=>x.group===group?i:-1).filter(i=>i>=0);
+    if(idxs.length<2) return;
+
+    const first=idxs[0];
+    const second=idxs[1];
+
+    const plan=getPlanForIndex(first);
+    const currentShiftProd=getShiftProductionForIndex(first);
+    const totalOpposite=(Number.isFinite(plan)&&Number.isFinite(currentShiftProd))
+      ? Math.max(0,plan-currentShiftProd)
+      : NaN;
+
+    // 結合した生産数セルには総数を表示
+    const prodEl=document.querySelector(`.opp-production[data-i="${first}"]`);
+    if(prodEl){
+      prodEl.textContent=Number.isFinite(totalOpposite)?Math.round(totalOpposite):"";
+    }
+
+    const rate1=parseFloat(document.querySelector(`.opp-rate[data-i="${first}"]`)?.value);
+    const rate2=parseFloat(document.querySelector(`.opp-rate[data-i="${second}"]`)?.value);
+
+    const displayRate1=Number.isFinite(rate1)?round1(rate1):NaN;
+    const displayRate2=Number.isFinite(rate2)?round1(rate2):NaN;
+    const denom=(Number.isFinite(displayRate1)?displayRate1:0)+(Number.isFinite(displayRate2)?displayRate2:0);
+
+    let target1=NaN;
+    let target2=NaN;
+
+    if(Number.isFinite(totalOpposite) && denom>0){
+      // 左側と同じ考え方：表示出来高の比率で総生産数を振り分け
+      target1=Math.round(totalOpposite*displayRate1/denom);
+      target2=Math.round(totalOpposite)-target1;
+    }
+
+    [[first,displayRate1,target1],[second,displayRate2,target2]].forEach(([idx,rate,target])=>{
+      const outEl=document.querySelector(`.opp-overtime[data-i="${idx}"]`);
+      if(Number.isFinite(rate) && rate>0 && Number.isFinite(target)){
+        const overtime=Math.max(0,target/rate - REGULAR_HOURS);
+        outEl.textContent=trunc1(overtime);
+      }else{
+        outEl.textContent="";
+      }
+    });
   });
 }
 
@@ -1190,10 +1264,18 @@ function syncOppositeRows(){
     rr.style.height = `${h}px`;
     rr.style.minHeight = `${h}px`;
     rr.style.maxHeight = `${h}px`;
-    rr.querySelectorAll("td").forEach(td=>{
+    rr.querySelectorAll("td:not([rowspan])").forEach(td=>{
       td.style.height = `${h}px`;
       td.style.minHeight = `${h}px`;
       td.style.maxHeight = `${h}px`;
+    });
+    rr.querySelectorAll('td[rowspan="2"]').forEach(td=>{
+      const nextLeft=leftRows[i+1];
+      const h2=nextLeft ? nextLeft.getBoundingClientRect().height : h;
+      const total=h+h2;
+      td.style.height = `${total}px`;
+      td.style.minHeight = `${total}px`;
+      td.style.maxHeight = `${total}px`;
     });
   });
 }
