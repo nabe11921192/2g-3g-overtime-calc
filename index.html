@@ -965,7 +965,7 @@ function calculate(){
 
     const displayRate=round1(rates[i]);
     const overtime=(Number.isFinite(target)&&displayRate>0)
-      ? Math.max(0,target/displayRate-REGULAR_HOURS)
+      ? target/displayRate-REGULAR_HOURS
       : NaN;
 
     otEl.textContent=Number.isFinite(overtime)?trunc2(overtime):"";
@@ -1057,7 +1057,7 @@ function calculateOppositeShift(){
     }
 
     if(Number.isFinite(rate) && rate>0 && Number.isFinite(oppositeProduction)){
-      const overtime=Math.max(0, oppositeProduction/rate - REGULAR_HOURS);
+      const overtime=oppositeProduction/rate - REGULAR_HOURS;
       outEl.textContent=trunc2(overtime);
     }else{
       outEl.textContent="";
@@ -1105,7 +1105,7 @@ function calculateOppositeShift(){
     [[first,displayRate1,target1],[second,displayRate2,target2]].forEach(([idx,rate,target])=>{
       const outEl=document.querySelector(`.opp-overtime[data-i="${idx}"]`);
       if(Number.isFinite(rate) && rate>0 && Number.isFinite(target)){
-        const overtime=Math.max(0,target/rate - REGULAR_HOURS);
+        const overtime=target/rate - REGULAR_HOURS;
         outEl.textContent=trunc2(overtime);
       }else{
         outEl.textContent="";
