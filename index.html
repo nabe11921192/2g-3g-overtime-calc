@@ -258,6 +258,8 @@ const items = [
   {name:"40IN", group:"40"},
   {name:"40IN(能)", group:"40"},
   {name:"60IN"},
+  {name:"40OUT", group:"40OUT"},
+  {name:"40OUT(能)", group:"40OUT"},
   {name:"600UT", group:"600"},
   {name:"600UT(能)", group:"600"},
   {name:"H/R"},
@@ -347,7 +349,7 @@ function calculate(){
     document.querySelector(`.rate[data-i="${i}"]`).textContent=trunc1(rate)||"0.0";
   });
 
-  const grouped = {"40":[2,3],"600":[5,6]};
+  const grouped = {"40":[2,3],"40OUT":[5,6],"600":[7,8]};
 
   items.forEach((item,i)=>{
     const currentEl=document.querySelector(`.current[data-i="${i}"]`);
