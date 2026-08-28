@@ -781,6 +781,159 @@ tr.process-end > td.merged-group-cell{
   border:1px solid #a8d7b5 !important;
 }
 
+
+/* ===== 反対直の行ズレ対策 =====
+   実際のrowspanは使わず、2行の罫線だけ消して見た目上結合。
+   これで左右の各<tr>が必ず1対1になり、累積ズレを防ぐ。 */
+#oppRows td.visual-merge-top{
+  position:relative !important;
+  border-bottom:0 !important;
+  overflow:visible !important;
+  background:#fff !important;
+}
+#oppRows td.visual-merge-bottom{
+  border-top:0 !important;
+  background:#fff !important;
+}
+#oppRows td.visual-merge-top .merged-prod-value{
+  position:absolute;
+  left:0;
+  top:0;
+  width:100%;
+  height:auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#fff;
+  font-weight:800;
+  z-index:2;
+  pointer-events:none;
+  border-bottom:3px solid #4b5563;
+  box-sizing:border-box;
+}
+
+/* 右表は各行を左表と同じ単独行として扱う */
+#oppRows td[rowspan]{
+  height:auto !important;
+  min-height:0 !important;
+  max-height:none !important;
+}
+
+
+/* ===== 左右完全統合テーブル ===== */
+.unified-area{
+  display:block !important;
+  width:100% !important;
+}
+.unified-card{
+  width:100% !important;
+}
+.unified-scroll{
+  overflow-x:auto !important;
+  -webkit-overflow-scrolling:touch !important;
+}
+.unified-table{
+  width:1120px !important;
+  min-width:1120px !important;
+  table-layout:fixed !important;
+  border-collapse:collapse !important;
+}
+.unified-table th,
+.unified-table td{
+  box-sizing:border-box !important;
+}
+
+/* 左7列 */
+.unified-table th:nth-child(1){width:150px !important}
+.unified-table th:nth-child(2){width:95px !important}
+.unified-table th:nth-child(3){width:90px !important}
+.unified-table th:nth-child(4){width:95px !important}
+.unified-table th:nth-child(5){width:95px !important}
+.unified-table th:nth-child(6){width:65px !important}
+.unified-table th:nth-child(7){width:65px !important}
+
+/* 中央の空き */
+.unified-table th:nth-child(8),
+.separator-cell,
+.separator-head{
+  width:18px !important;
+  min-width:18px !important;
+  max-width:18px !important;
+  padding:0 !important;
+  border:0 !important;
+  background:transparent !important;
+}
+
+/* 反対直3列 */
+.unified-table th:nth-child(9){width:105px !important}
+.unified-table th:nth-child(10){width:105px !important}
+.unified-table th:nth-child(11){width:105px !important}
+
+.opposite-title-cell{
+  padding:0 !important;
+  background:#2f628c !important;
+  border-bottom:2px solid #111 !important;
+}
+.opposite-title-inline{
+  position:relative;
+  width:100%;
+  height:100%;
+  min-height:70px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#fff;
+  font-weight:800;
+  font-size:18px;
+}
+.opposite-title-inline .clear-opp-btn{
+  position:absolute !important;
+  right:6px !important;
+  top:6px !important;
+  height:34px !important;
+  min-width:88px !important;
+}
+
+/* 同じtrの中なので、工程区切り線は左右同位置になる */
+#rows tr.process-end > td:not(.separator-cell){
+  border-bottom:3px solid #4b5563 !important;
+}
+#rows tr:not(.process-end) > td:not([rowspan]):not(.separator-cell){
+  border-bottom:1px dotted #8a8f98 !important;
+}
+
+/* 反対直の入力だけ黄色、生産数は白 */
+#rows .opp-rate{
+  background:#fff200 !important;
+}
+#rows .opp-production,
+#rows .opp-overtime{
+  background:#fff !important;
+}
+
+/* 反対直の結合生産数セル */
+#rows .opp-production[rowspan="2"]{
+  vertical-align:middle !important;
+  background:#fff !important;
+  border-bottom:3px solid #4b5563 !important;
+}
+
+/* スマホでも1枚の横長表を横スクロール */
+@media(max-width:760px){
+  .main-area{
+    display:block !important;
+    width:100% !important;
+  }
+  .unified-scroll{
+    width:100% !important;
+    overflow-x:auto !important;
+  }
+  .unified-table{
+    width:1120px !important;
+    min-width:1120px !important;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -799,56 +952,47 @@ tr.process-end > td.merged-group-cell{
     <span id="saveStatus" class="save-status" aria-live="polite"></span>
   </div>
 
-  <div class="main-area">
-    <div class="main-table-area">
-      <div class="table-card">
-        <div class="scroll">
-          <table>
-            <thead>
-          <tr class="clear-head">
-            <th></th>
-            <th><button type="button" class="clear-col-btn" data-clear="current">削除</button></th>
-            <th></th>
-            <th><button type="button" class="clear-col-btn" data-clear="plan">削除</button></th>
-            <th class="shift-actions">
-  <button type="button" id="halfProductionBtn" class="half-production-btn">1/2生産数算出</button>
-  <button type="button" class="clear-col-btn" data-clear="shift">削除</button>
-</th>
-            <th></th>
-            <th></th>
-          </tr>
-          <tr>
-            <th>工程</th>
-            <th>生産数</th>
-            <th>出来高</th>
-            <th>計画数</th>
-            <th>直生産数</th>
-            <th>残り</th>
-            <th>残業</th>
-          </tr>
-        </thead>
-            <tbody id="rows"></tbody>
-          </table>
-        </div>
+  <div class="main-area unified-area">
+    <div class="table-card unified-card">
+      <div class="scroll unified-scroll">
+        <table class="unified-table">
+          <thead>
+            <tr class="clear-head">
+              <th></th>
+              <th><button type="button" class="clear-col-btn" data-clear="current">削除</button></th>
+              <th></th>
+              <th><button type="button" class="clear-col-btn" data-clear="plan">削除</button></th>
+              <th class="shift-actions">
+                <button type="button" id="halfProductionBtn" class="half-production-btn">1/2生産数算出</button>
+                <button type="button" class="clear-col-btn" data-clear="shift">削除</button>
+              </th>
+              <th></th>
+              <th></th>
+              <th class="separator-head"></th>
+              <th colspan="3" class="opposite-title-cell">
+                <div class="opposite-title-inline">
+                  <span>反対直</span>
+                  <button type="button" id="clearOppRate" class="clear-opp-btn">出来高を削除</button>
+                </div>
+              </th>
+            </tr>
+            <tr>
+              <th>工程</th>
+              <th>生産数</th>
+              <th>出来高</th>
+              <th>計画数</th>
+              <th>直生産数</th>
+              <th>残り</th>
+              <th>残業</th>
+              <th class="separator-head"></th>
+              <th>出来高</th>
+              <th>生産数</th>
+              <th>残業</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
       </div>
-    </div>
-
-    <div class="opposite-panel">
-      <div class="opposite-title">
-        <span>反対直</span>
-        <button type="button" id="clearOppRate" class="clear-opp-btn">出来高を削除</button>
-      </div>
-      <table class="opposite-table">
-        <thead>
-          <tr>
-            <th>出来高</th>
-            <th>生産数</th>
-            <th>残業</th>
-          </tr>
-        </thead>
-        <tbody id="oppRows"></tbody>
-      </table>
-      <div class="opposite-note">出来高・生産数を入力すると、工程ごとの残業時間を自動計算します。</div>
     </div>
   </div>
 
@@ -905,7 +1049,6 @@ for(let i=0;i<items.length;i++){
   const x = items[i];
   const isGroupStart = x.group && (i===0 || items[i-1].group !== x.group);
   const isGroupSecond = x.group && i>0 && items[i-1].group === x.group;
-
   const nextSameGroup = x.group && i < items.length-1 && items[i+1].group === x.group;
   const isProcessEnd = !x.group || !nextSameGroup;
 
@@ -926,6 +1069,16 @@ for(let i=0;i<items.length;i++){
   rowHtml += `
     <td class="calcval remain" data-i="${i}"></td>
     <td class="calcval ot" data-i="${i}"></td>
+    <td class="separator-cell"></td>
+    <td><input class="opposite-input opp-rate" data-i="${i}" inputmode="decimal"></td>`;
+
+  // 反対直の生産数も、同一製品2工程では本当に2行結合
+  if(!isGroupSecond){
+    rowHtml += `<td class="opposite-result opp-production${isGroupStart ? ' merged-group-cell' : ''}" data-i="${i}"${isGroupStart ? ' rowspan="2"' : ''}></td>`;
+  }
+
+  rowHtml += `
+    <td class="opposite-result opp-overtime" data-i="${i}"></td>
   </tr>`;
 }
 tbody.innerHTML = rowHtml;
@@ -1057,30 +1210,6 @@ document.querySelectorAll(".clear-col-btn").forEach(btn=>{
 });
 
 
-const oppRows=document.getElementById("oppRows");
-
-let oppHtml="";
-for(let i=0;i<items.length;i++){
-  const x=items[i];
-  const isGroupStart = x.group && (i===0 || items[i-1].group !== x.group);
-  const nextSameGroup = x.group && i < items.length-1 && items[i+1].group === x.group;
-  const isProcessEnd = !x.group || !nextSameGroup;
-
-  oppHtml += `<tr class="${isProcessEnd ? 'process-end' : ''}">
-    <td><input class="opposite-input opp-rate" data-i="${i}" inputmode="decimal"></td>`;
-
-  // 同一製品2工程は「生産数」を2行結合
-  if(!x.group){
-    oppHtml += `<td class="opposite-result opp-production" data-i="${i}"></td>`;
-  }else if(isGroupStart){
-    oppHtml += `<td class="opposite-result opp-production opp-production-merged" data-i="${i}" rowspan="2"></td>`;
-  }
-
-  oppHtml += `<td class="opposite-result opp-overtime" data-i="${i}"></td>
-  </tr>`;
-}
-oppRows.innerHTML=oppHtml;
-
 function getPlanForIndex(i){
   const item=items[i];
 
@@ -1152,7 +1281,7 @@ function calculateOppositeShift(){
       ? Math.max(0,plan-currentShiftProd)
       : NaN;
 
-    // 結合した生産数セルには総数を表示
+    // 見た目上の結合セル中央に総数を表示
     const prodEl=document.querySelector(`.opp-production[data-i="${first}"]`);
     if(prodEl){
       prodEl.textContent=Number.isFinite(totalOpposite)?Math.round(totalOpposite):"";
@@ -1380,79 +1509,6 @@ if(sharedState){
 }else if(!restoreState()){
   setNow();
   calculateOppositeShift();
-}
-
-function syncOppositeRows(){
-  const leftTable = document.querySelector(".table-card table");
-  const rightPanel = document.querySelector(".opposite-panel");
-  const rightTitle = document.querySelector(".opposite-title");
-  const leftHeaderRows = document.querySelectorAll(".table-card thead tr");
-  const rightHeaderRow = document.querySelector(".opposite-table thead tr");
-  const leftRows = document.querySelectorAll("#rows tr");
-  const rightRows = document.querySelectorAll("#oppRows tr");
-
-  if(!leftTable || !rightPanel || !rightTitle || leftHeaderRows.length < 2 || !rightHeaderRow) return;
-
-  // 左表の先頭（削除ボタン行）と右側の先頭を完全に揃える
-  // 左右横並びなので、画面サイズに関係なく上端を揃える
-  const leftTop = leftTable.getBoundingClientRect().top;
-  const panelTop = rightPanel.getBoundingClientRect().top;
-  const topDiff = leftTop - panelTop;
-  if(Math.abs(topDiff) > 0.5){
-    rightPanel.style.transform = `translateY(${topDiff}px)`;
-  }else{
-    rightPanel.style.transform = "none";
-  }
-
-  // 左の削除ボタン行の実寸を「反対直」タイトルへ
-  const clearH = leftHeaderRows[0].getBoundingClientRect().height;
-  rightTitle.style.height = `${clearH}px`;
-  rightTitle.style.minHeight = `${clearH}px`;
-  rightTitle.style.maxHeight = `${clearH}px`;
-
-  // 左の項目見出しの実寸を右見出しへ
-  const headH = leftHeaderRows[1].getBoundingClientRect().height;
-  rightHeaderRow.style.height = `${headH}px`;
-  rightHeaderRow.querySelectorAll("th").forEach(th=>{
-    th.style.height = `${headH}px`;
-    th.style.minHeight = `${headH}px`;
-    th.style.maxHeight = `${headH}px`;
-  });
-
-  // 各工程行を1行ずつ左表の実寸に同期
-  leftRows.forEach((row,i)=>{
-    const rr = rightRows[i];
-    if(!rr) return;
-    const h = row.getBoundingClientRect().height;
-    rr.style.height = `${h}px`;
-    rr.style.minHeight = `${h}px`;
-    rr.style.maxHeight = `${h}px`;
-    rr.querySelectorAll("td:not([rowspan])").forEach(td=>{
-      td.style.height = `${h}px`;
-      td.style.minHeight = `${h}px`;
-      td.style.maxHeight = `${h}px`;
-    });
-    rr.querySelectorAll('td[rowspan="2"]').forEach(td=>{
-      const nextLeft=leftRows[i+1];
-      const h2=nextLeft ? nextLeft.getBoundingClientRect().height : h;
-      const total=h+h2;
-      td.style.height = `${total}px`;
-      td.style.minHeight = `${total}px`;
-      td.style.maxHeight = `${total}px`;
-    });
-  });
-}
-
-window.addEventListener("load",()=>{
-  requestAnimationFrame(()=>requestAnimationFrame(syncOppositeRows));
-});
-window.addEventListener("resize",()=>{
-  requestAnimationFrame(syncOppositeRows);
-});
-if(window.visualViewport){
-  window.visualViewport.addEventListener("resize",()=>{
-    requestAnimationFrame(syncOppositeRows);
-  });
 }
 
 </script>
