@@ -649,6 +649,67 @@ tr.process-end > td.merged-group-cell{
   will-change:transform;
 }
 
+
+@media(max-width:760px){
+  .main-area{
+    display:block !important;
+  }
+  .main-table-area{
+    display:block !important;
+    width:100% !important;
+  }
+  .opposite-panel{
+    display:block !important;
+    width:100% !important;
+    margin-top:14px !important;
+    transform:none !important;
+  }
+}
+
+
+/* ===== スマホ：左右横並び＋横スクロール ===== */
+@media(max-width:760px){
+  .main-area{
+    display:flex !important;
+    flex-direction:row !important;
+    align-items:flex-start !important;
+    gap:14px !important;
+    width:max-content !important;
+    min-width:max-content !important;
+  }
+
+  /* 外側で横スクロール */
+  .page,
+  .wrap,
+  .container,
+  body{
+    overflow-x:auto !important;
+    -webkit-overflow-scrolling:touch !important;
+  }
+
+  .main-table-area{
+    display:block !important;
+    width:auto !important;
+    min-width:760px !important;
+    flex:0 0 760px !important;
+  }
+
+  .opposite-panel{
+    display:block !important;
+    width:360px !important;
+    min-width:360px !important;
+    flex:0 0 360px !important;
+    margin-top:0 !important;
+    transform:none !important;
+  }
+
+  /* スマホでも文字や入力欄を縮小しすぎない */
+  .table-card,
+  .opposite-panel{
+    font-size:16px !important;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -1096,11 +1157,14 @@ function syncOppositeRows(){
   if(!leftTable || !rightPanel || !rightTitle || leftHeaderRows.length < 2 || !rightHeaderRow) return;
 
   // 左表の先頭（削除ボタン行）と右側の先頭を完全に揃える
+  // 左右横並びなので、画面サイズに関係なく上端を揃える
   const leftTop = leftTable.getBoundingClientRect().top;
   const panelTop = rightPanel.getBoundingClientRect().top;
   const topDiff = leftTop - panelTop;
   if(Math.abs(topDiff) > 0.5){
     rightPanel.style.transform = `translateY(${topDiff}px)`;
+  }else{
+    rightPanel.style.transform = "none";
   }
 
   // 左の削除ボタン行の実寸を「反対直」タイトルへ
