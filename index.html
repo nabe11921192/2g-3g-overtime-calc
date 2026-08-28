@@ -226,6 +226,16 @@ th:nth-child(7){width:10%}
   td[rowspan="2"] .inp{min-height:86px}
 }
 
+
+/* 結合セルの罫線補正 */
+td.merged-group-cell{
+  border-bottom:3px solid #4b5563 !important;
+}
+/* 結合セル内に途中の横罫線が出ないようにする */
+tr.process-end > td.merged-group-cell{
+  border-bottom:3px solid #4b5563 !important;
+}
+
 </style>
 </head>
 <body>
@@ -331,10 +341,10 @@ for(let i=0;i<items.length;i++){
     <td class="calcval rate" data-i="${i}">0.0</td>`;
 
   if(!isGroupSecond){
-    rowHtml += `<td${isGroupStart ? ' rowspan="2"' : ''}>
+    rowHtml += `<td${isGroupStart ? ' rowspan="2" class="merged-group-cell"' : ''}>
       <input class="inp plan" data-i="${i}" ${x.group ? `data-group="${x.group}"` : ''} inputmode="decimal">
     </td>`;
-    rowHtml += `<td${isGroupStart ? ' rowspan="2"' : ''}>
+    rowHtml += `<td${isGroupStart ? ' rowspan="2" class="merged-group-cell"' : ''}>
       <input class="inp shift" data-i="${i}" ${x.group ? `data-group="${x.group}"` : ''} inputmode="decimal">
     </td>`;
   }
