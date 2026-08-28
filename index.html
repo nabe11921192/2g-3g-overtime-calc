@@ -774,6 +774,13 @@ tr.process-end > td.merged-group-cell{
   margin:0 !important;
 }
 
+
+.share-btn{
+  background:#e8f5ec !important;
+  color:#19733a !important;
+  border:1px solid #a8d7b5 !important;
+}
+
 </style>
 </head>
 <body>
@@ -787,6 +794,7 @@ tr.process-end > td.merged-group-cell{
     </div>
     <span class="hint">黄色欄を入力すると自動で更新します</span>
     <button id="saveAllBtn" class="nowbtn" type="button">保存</button>
+    <button id="shareStateBtn" class="nowbtn share-btn" type="button">共有</button>
     <button id="clearAllBtn" class="nowbtn clear-all-btn" type="button">一括削除</button>
     <span id="saveStatus" class="save-status" aria-live="polite"></span>
   </div>
@@ -1180,6 +1188,87 @@ function calculateOppositeShift(){
 
 
 
+
+function encodeSharedState(state){
+  const json=JSON.stringify(state);
+  const bytes=new TextEncoder().encode(json);
+  let binary="";
+  bytes.forEach(b=>binary+=String.fromCharCode(b));
+  return btoa(binary).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+
+function decodeSharedState(encoded){
+  try{
+    let s=encoded.replace(/-/g,"+").replace(/_/g,"/");
+    while(s.length%4) s+="=";
+    const binary=atob(s);
+    const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }catch(e){
+    return null;
+  }
+}
+
+function applyState(state){
+  if(!state) return false;
+
+  if(state.calcTime) calcTime.value=state.calcTime;
+
+  if(state.main){
+    document.querySelectorAll(".current,.plan,.shift").forEach(el=>{
+      const key=`${el.classList.contains("current")?"current":el.classList.contains("plan")?"plan":"shift"}_${el.dataset.i}`;
+      if(Object.prototype.hasOwnProperty.call(state.main,key)){
+        el.value=state.main[key] ?? "";
+      }
+    });
+  }
+
+  if(state.oppositeRate){
+    document.querySelectorAll(".opp-rate").forEach(el=>{
+      if(Object.prototype.hasOwnProperty.call(state.oppositeRate,el.dataset.i)){
+        el.value=state.oppositeRate[el.dataset.i] ?? "";
+      }
+    });
+  }
+
+  calculate();
+  calculateOppositeShift();
+  return true;
+}
+
+function getSharedStateFromUrl(){
+  const hash=location.hash || "";
+  const m=hash.match(/(?:^#|&)data=([^&]+)/);
+  return m ? decodeSharedState(m[1]) : null;
+}
+
+async function shareCurrentState(){
+  const state=collectState();
+  const encoded=encodeSharedState(state);
+  const base=location.href.split("#")[0];
+  const shareUrl=`${base}#data=${encoded}`;
+
+  try{
+    if(navigator.share){
+      await navigator.share({
+        title:"生産進捗・残業時間 計算表",
+        text:"入力済みの生産進捗・残業時間 計算表",
+        url:shareUrl
+      });
+    }else if(navigator.clipboard){
+      await navigator.clipboard.writeText(shareUrl);
+      const s=document.getElementById("saveStatus");
+      s.textContent="共有URLをコピーしました";
+      setTimeout(()=>{s.textContent="";},1800);
+    }else{
+      prompt("このURLを共有してください",shareUrl);
+    }
+  }catch(e){
+    // 共有画面を閉じた場合は何もしない
+  }
+}
+
+
 const STORAGE_KEY = "2g3g_overtime_calc_v1";
 
 function collectState(){
@@ -1259,6 +1348,7 @@ function clearAllValues(){
 }
 
 document.getElementById("saveAllBtn").addEventListener("click",()=>saveState(true));
+document.getElementById("shareStateBtn").addEventListener("click",shareCurrentState);
 document.getElementById("clearAllBtn").addEventListener("click",clearAllValues);
 
 document.getElementById("clearOppRate").addEventListener("click",()=>{
@@ -1284,7 +1374,10 @@ calcTime.addEventListener("input",()=>{
   saveState(false);
 });
 
-if(!restoreState()){
+const sharedState=getSharedStateFromUrl();
+if(sharedState){
+  applyState(sharedState);
+}else if(!restoreState()){
   setNow();
   calculateOppositeShift();
 }
