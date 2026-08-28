@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>生産進捗・残業時間 計算表</title>
+<style>
+:root{
+  --bg:#f4f6f8;
+  --card:#fff;
+  --text:#15171a;
+  --sub:#667085;
+  --line:#b7c1ce;
+  --head:#285b86;
+  --head2:#dce7f5;
+  --input:#fff200;
+  --accent:#1976d2;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body,input,button{touch-action:manipulation}
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans JP",sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+.wrap{max-width:980px;margin:0 auto;padding:18px 10px 40px}
+.title{
+  background:var(--head);
+  color:#fff;
+  font-size:26px;
+  font-weight:800;
+  text-align:center;
+  padding:16px 12px;
+  border-radius:12px 12px 0 0;
+}
+.toolbar{
+  background:#eef4fa;
+  padding:12px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  align-items:center;
+  border-radius:0 0 12px 12px;
+  margin-bottom:14px;
+}
+.toolbar label{font-weight:800}
+.timebox{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.timebox input{
+  width:115px;
+  font-size:20px;
+  font-weight:800;
+  text-align:center;
+  padding:9px;
+  border:2px solid #7a9fcb;
+  border-radius:8px;
+  background:#fff4cc;
+}
+.nowbtn{
+  border:0;
+  border-radius:8px;
+  background:#e3edf8;
+  color:#174d7d;
+  padding:10px 13px;
+  font-size:14px;
+  font-weight:800;
+}
+.hint{color:var(--sub);font-size:13px;font-style:italic}
+.table-card{
+  background:var(--card);
+  border-radius:12px;
+  box-shadow:0 3px 14px rgba(0,0,0,.06);
+  overflow:hidden;
+}
+.scroll{overflow-x:auto}
+table{
+  width:100%;
+  min-width:820px;
+  border-collapse:collapse;
+  table-layout:fixed;
+}
+th,td{
+  border:1px solid #9aa8b8;
+  padding:7px;
+  text-align:center;
+  height:52px;
+}
+th{
+  background:var(--head2);
+  font-weight:800;
+  font-size:17px;
+}
+th:nth-child(1){width:150px}
+th:nth-child(2){width:115px}
+th:nth-child(3){width:110px}
+th:nth-child(4){width:120px}
+th:nth-child(5){width:130px}
+th:nth-child(6){width:105px}
+th:nth-child(7){width:105px}
+.proc{font-weight:700}
+.inp{
+  width:100%;
+  height:38px;
+  border:0;
+  border-radius:5px;
+  text-align:center;
+  font-size:18px;
+  background:var(--input);
+  outline:none;
+}
+.inp:focus{box-shadow:inset 0 0 0 3px var(--accent)}
+.calcval{font-size:18px;font-weight:700}
+.ot{font-weight:800}
+.ot.positive{color:#c2410c;background:#fff2e8}
+.shared{
+  background:#fff9ad;
+  font-size:11px;
+  color:#665d00;
+  line-height:1.25;
+}
+.usage{
+  margin-top:14px;
+  background:#fff;
+  border-radius:12px;
+  overflow:hidden;
+  box-shadow:0 3px 14px rgba(0,0,0,.05);
+}
+.usage h3{
+  margin:0;
+  padding:10px 14px;
+  background:#d8ebf7;
+  color:#17507d;
+  font-size:17px;
+}
+.usage div{padding:12px 16px;line-height:1.8;font-size:14px}
+.small-note{font-size:12px;color:var(--sub)}
+@media(max-width:600px){
+  .wrap{padding:8px 6px 28px}
+  .title{font-size:21px;padding:13px 8px}
+  .toolbar{padding:10px}
+  .hint{width:100%}
+}
+
+.clear-col-btn{
+  width:100%;
+  min-height:38px;
+  border:1px solid #c7d0da;
+  border-radius:7px;
+  background:#f7f9fb;
+  color:#475467;
+  font-size:13px;
+  font-weight:800;
+  cursor:pointer;
+}
+.clear-col-btn:active{
+  background:#e7edf4;
+}
+.clear-head th{
+  background:#f8fafc;
+  padding:6px;
+  height:48px;
+}
+.clear-head th:first-child{
+  color:#667085;
+  font-size:12px;
+  font-weight:700;
+}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="title">生産進捗・残業時間 計算表</div>
+  <div class="toolbar">
+    <label for="calcTime">計算時刻</label>
+    <div class="timebox">
+      <input id="calcTime" type="time" step="60">
+      <button id="nowBtn" class="nowbtn" type="button">現在時刻</button>
+    </div>
+    <span class="hint">黄色欄を入力すると自動で更新します</span>
+  </div>
+
+  <div class="table-card">
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr class="clear-head">
+            <th></th>
+            <th><button type="button" class="clear-col-btn" data-clear="current">削除</button></th>
+            <th></th>
+            <th><button type="button" class="clear-col-btn" data-clear="plan">削除</button></th>
+            <th><button type="button" class="clear-col-btn" data-clear="shift">削除</button></th>
+            <th></th>
+            <th></th>
+          </tr>
+          <tr>
+            <th>工程</th>
+            <th>生産数</th>
+            <th>出来高</th>
+            <th>計画数</th>
+            <th>直生産数</th>
+            <th>残り</th>
+            <th>残業</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="usage">
+    <h3>使い方</h3>
+    <div>
+      1. 黄色の「生産数・計画数・直生産数」を入力<br>
+      2. 計算時刻を入力、または「現在時刻」をタップ<br>
+      3. 出来高・残り・残業が自動計算されます<br>
+      <span class="small-note">※出来高＝生産数÷8:25から計算時刻までの休憩を除く実働時間。残業＝直生産数÷表示出来高−定時内実働7.66h。</span>
+    </div>
+  </div>
+</div>
+
+<script>
+const SHIFT_START = 8*60+25;
+const REGULAR_HOURS = 7.66;
+const breaks = [
+  [8*60+15,8*60+25],
+  [10*60+15,10*60+25],
+  [12*60+15,13*60],
+  [15*60,15*60+10],
+  [17*60+10,17*60+20],
+  [19*60+20,19*60+30],
+  [20*60+15,20*60+25],
+  [22*60+15,22*60+25],
+  [24*60+15,25*60],
+  [27*60,27*60+10],
+  [29*60+10,29*60+20],
+  [31*60+20,31*60+30]
+];
+
+const items = [
+  {name:"CLA"},
+  {name:"パネル"},
+  {name:"40IN", group:"40"},
+  {name:"40IN(能)", group:"40"},
+  {name:"60IN"},
+  {name:"600UT", group:"600"},
+  {name:"600UT(能)", group:"600"},
+  {name:"H/R"},
+  {name:"930  40IN"},
+  {name:"930  60IN"},
+  {name:"930  400UT"},
+  {name:"930  600UT"}
+];
+
+const tbody=document.getElementById("rows");
+tbody.innerHTML = items.map((x,i)=>`
+<tr>
+  <td class="proc">${x.name}${x.group ? '<div class="shared">同一製品・2工程</div>' : ''}</td>
+  <td><input class="inp current" data-i="${i}" inputmode="decimal"></td>
+  <td class="calcval rate" data-i="${i}">0.0</td>
+  <td><input class="inp plan" data-i="${i}" inputmode="decimal"></td>
+  <td><input class="inp shift" data-i="${i}" inputmode="decimal"></td>
+  <td class="calcval remain" data-i="${i}"></td>
+  <td class="calcval ot" data-i="${i}"></td>
+</tr>`).join("");
+
+const calcTime=document.getElementById("calcTime");
+
+function setNow(){
+  const d=new Date();
+  calcTime.value=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+  calculate();
+}
+document.getElementById("nowBtn").addEventListener("click",setNow);
+
+function minsFromTime(v){
+  if(!v) return NaN;
+  let [h,m]=v.split(":").map(Number);
+  let mins=h*60+m;
+  if(mins < SHIFT_START) mins += 24*60;
+  return mins;
+}
+
+function overlap(a1,a2,b1,b2){
+  return Math.max(0,Math.min(a2,b2)-Math.max(a1,b1));
+}
+
+function workingHoursTo(endMin){
+  if(!Number.isFinite(endMin) || endMin<=SHIFT_START) return 0;
+  let total=endMin-SHIFT_START;
+  let br=0;
+  for(const [b1,b2] of breaks) br += overlap(SHIFT_START,endMin,b1,b2);
+  return Math.max(0,(total-br)/60);
+}
+
+function num(el){
+  const n=parseFloat(el.value);
+  return Number.isFinite(n)?n:NaN;
+}
+function trunc1(n){
+  if(!Number.isFinite(n)) return "";
+  return (Math.trunc((Number(n.toFixed(10)))*10)/10).toFixed(1);
+}
+function round1(n){ return Math.round(n*10)/10; }
+
+function calculate(){
+  const hrs=workingHoursTo(minsFromTime(calcTime.value));
+  const currents=[...document.querySelectorAll(".current")];
+  const shifts=[...document.querySelectorAll(".shift")];
+  const rates=[];
+
+  currents.forEach((el,i)=>{
+    const c=num(el);
+    const rate=(Number.isFinite(c)&&hrs>0)?c/hrs:0;
+    rates[i]=rate;
+    document.querySelector(`.rate[data-i="${i}"]`).textContent=trunc1(rate)||"0.0";
+  });
+
+  const grouped = {"40":[2,3],"600":[5,6]};
+
+  items.forEach((item,i)=>{
+    const c=num(currents[i]);
+    const s=num(shifts[i]);
+    const remainEl=document.querySelector(`.remain[data-i="${i}"]`);
+    const otEl=document.querySelector(`.ot[data-i="${i}"]`);
+
+    let target=s;
+
+    if(item.group){
+      const idxs=grouped[item.group];
+      const primary=idxs[0];
+      const sharedShift=num(shifts[primary]);
+      const denom=idxs.reduce((a,j)=>a+round1(rates[j]),0);
+      if(Number.isFinite(sharedShift) && denom>0){
+        const firstTarget=Math.round(sharedShift*round1(rates[idxs[0]])/denom);
+        target = (i===idxs[0]) ? firstTarget : sharedShift-firstTarget;
+      }else{
+        target=NaN;
+      }
+    }
+
+    if(Number.isFinite(c) && Number.isFinite(target)){
+      remainEl.textContent=Math.max(0,Math.round(target-c));
+    }else remainEl.textContent="";
+
+    const displayRate=round1(rates[i]);
+    let overtime=(Number.isFinite(target)&&displayRate>0)?Math.max(0,target/displayRate-REGULAR_HOURS):NaN;
+    otEl.textContent=Number.isFinite(overtime)?trunc1(overtime):"";
+    otEl.classList.toggle("positive",Number.isFinite(overtime)&&overtime>0);
+  });
+}
+
+
+document.querySelectorAll(".clear-col-btn").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    const type=btn.dataset.clear;
+    document.querySelectorAll("." + type).forEach(el=>el.value="");
+    calculate();
+  });
+});
+
+document.querySelectorAll(".inp").forEach(el=>el.addEventListener("input",calculate));
+calcTime.addEventListener("input",calculate);
+setNow();
+</script>
+</body>
+</html>
