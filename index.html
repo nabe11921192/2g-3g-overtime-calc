@@ -934,6 +934,186 @@ tr.process-end > td.merged-group-cell{
   }
 }
 
+
+/* ===== 反対直3列を見やすく拡大 ===== */
+.unified-table{
+  width:1280px !important;
+  min-width:1280px !important;
+}
+/* 反対直：出来高・生産数・残業 */
+.unified-table th:nth-child(9){width:135px !important}
+.unified-table th:nth-child(10){width:135px !important}
+.unified-table th:nth-child(11){width:135px !important}
+
+#rows .opp-rate{
+  width:calc(100% - 10px) !important;
+  min-width:0 !important;
+  font-size:16px !important;
+}
+#rows .opp-production,
+#rows .opp-overtime{
+  font-size:16px !important;
+  white-space:nowrap !important;
+}
+
+@media(max-width:760px){
+  .unified-table{
+    width:1280px !important;
+    min-width:1280px !important;
+  }
+}
+
+
+/* ===== 列幅バランス再調整 ===== */
+.unified-table{
+  width:1120px !important;
+  min-width:1120px !important;
+}
+
+/* 左側を少しコンパクトに */
+.unified-table th:nth-child(1){width:125px !important}  /* 工程 */
+.unified-table th:nth-child(2){width:88px !important}   /* 生産数 */
+.unified-table th:nth-child(3){width:82px !important}   /* 出来高 */
+.unified-table th:nth-child(4){width:88px !important}   /* 計画数 */
+.unified-table th:nth-child(5){width:88px !important}   /* 直生産数 */
+.unified-table th:nth-child(6){width:58px !important}   /* 残り */
+.unified-table th:nth-child(7){width:62px !important}   /* 残業 */
+
+/* 間隔 */
+.unified-table th:nth-child(8),
+.separator-cell,
+.separator-head{
+  width:16px !important;
+  min-width:16px !important;
+  max-width:16px !important;
+}
+
+/* 反対直は見やすい幅を確保 */
+.unified-table th:nth-child(9){width:120px !important}
+.unified-table th:nth-child(10){width:120px !important}
+.unified-table th:nth-child(11){width:120px !important}
+
+/* 反対直タイトル行を2段構成にしてボタン被り防止 */
+.opposite-title-cell{
+  padding:0 !important;
+}
+.opposite-title-inline{
+  min-height:70px !important;
+  height:70px !important;
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:center !important;
+  justify-content:center !important;
+  gap:4px !important;
+  padding:4px !important;
+  box-sizing:border-box !important;
+}
+.opposite-title-inline span{
+  line-height:1 !important;
+  font-size:17px !important;
+}
+.opposite-title-inline .clear-opp-btn{
+  position:static !important;
+  width:auto !important;
+  min-width:92px !important;
+  height:28px !important;
+  padding:0 8px !important;
+  font-size:11px !important;
+  margin:0 !important;
+}
+
+/* 入力欄も列幅に合わせる */
+#rows .inp,
+#rows .opp-rate{
+  width:calc(100% - 8px) !important;
+  max-width:none !important;
+  box-sizing:border-box !important;
+}
+
+@media(max-width:760px){
+  .unified-table{
+    width:1120px !important;
+    min-width:1120px !important;
+  }
+}
+
+
+/* ===== 左側をさらにコンパクト＋項目名の途中改行禁止 ===== */
+.unified-table{
+  width:1040px !important;
+  min-width:1040px !important;
+}
+
+/* 左7列を少し狭く */
+.unified-table th:nth-child(1){width:112px !important}
+.unified-table th:nth-child(2){width:82px !important}
+.unified-table th:nth-child(3){width:78px !important}
+.unified-table th:nth-child(4){width:82px !important}
+.unified-table th:nth-child(5){width:86px !important}
+.unified-table th:nth-child(6){width:56px !important}
+.unified-table th:nth-child(7){width:58px !important}
+
+/* 間隔 */
+.unified-table th:nth-child(8),
+.separator-cell,
+.separator-head{
+  width:14px !important;
+  min-width:14px !important;
+  max-width:14px !important;
+}
+
+/* 反対直は項目名が1行で入る幅 */
+.unified-table th:nth-child(9){width:108px !important}
+.unified-table th:nth-child(10){width:108px !important}
+.unified-table th:nth-child(11){width:108px !important}
+
+/* 項目名は文字途中で折り返さない */
+.unified-table thead tr:nth-child(2) th{
+  white-space:nowrap !important;
+  word-break:keep-all !important;
+  overflow-wrap:normal !important;
+  line-height:1.1 !important;
+  font-size:14px !important;
+}
+
+/* 「直生産数」も1行表示 */
+.unified-table thead tr:nth-child(2) th:nth-child(5){
+  font-size:13px !important;
+}
+
+/* 反対直の項目も1行表示 */
+.unified-table thead tr:nth-child(2) th:nth-child(9),
+.unified-table thead tr:nth-child(2) th:nth-child(10),
+.unified-table thead tr:nth-child(2) th:nth-child(11){
+  white-space:nowrap !important;
+  word-break:keep-all !important;
+  font-size:13px !important;
+}
+
+@media(max-width:760px){
+  .unified-table{
+    width:1040px !important;
+    min-width:1040px !important;
+  }
+}
+
+
+/* ===== 反対直3列を少し広げる ===== */
+.unified-table{
+  width:1100px !important;
+  min-width:1100px !important;
+}
+.unified-table th:nth-child(9){width:128px !important}
+.unified-table th:nth-child(10){width:128px !important}
+.unified-table th:nth-child(11){width:128px !important}
+
+@media(max-width:760px){
+  .unified-table{
+    width:1100px !important;
+    min-width:1100px !important;
+  }
+}
+
 </style>
 </head>
 <body>
