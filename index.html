@@ -1141,6 +1141,89 @@ tr.process-end > td.merged-group-cell{
   touch-action:auto !important;
 }
 
+
+/* ===== iPhone横スクロール：ページ全体を横に動かす方式 =====
+   入れ子のスクロール領域をやめることで、最初のタップ不要にする */
+html{
+  overflow-x:auto !important;
+  -webkit-overflow-scrolling:touch !important;
+}
+body{
+  overflow-x:auto !important;
+  -webkit-overflow-scrolling:touch !important;
+  min-width:1100px !important;
+}
+
+/* 表の内側ではスクロールさせない */
+.unified-scroll{
+  width:auto !important;
+  max-width:none !important;
+  overflow:visible !important;
+  -webkit-overflow-scrolling:auto !important;
+}
+
+.unified-area,
+.unified-card{
+  width:1100px !important;
+  min-width:1100px !important;
+  max-width:none !important;
+  overflow:visible !important;
+}
+
+/* スワイプはSafari標準動作に任せる */
+.unified-table,
+.unified-table th,
+.unified-table td,
+.unified-table input,
+.unified-table button{
+  touch-action:auto !important;
+}
+
+@media(max-width:760px){
+  html,body{
+    min-width:1100px !important;
+  }
+  .wrap{
+    width:1100px !important;
+    max-width:none !important;
+  }
+}
+
+
+/* ===== iPhone横スクロール安定化 ===== */
+html, body{
+  overflow-x:auto !important;
+  -webkit-overflow-scrolling:touch !important;
+}
+body{
+  min-width:1100px !important;
+}
+.unified-scroll{
+  overflow:visible !important;
+  width:auto !important;
+  max-width:none !important;
+}
+.unified-area,
+.unified-card,
+.wrap{
+  min-width:1100px !important;
+  width:1100px !important;
+  max-width:none !important;
+}
+.unified-table{
+  min-width:1100px !important;
+  width:1100px !important;
+}
+
+/* Safariに方向判定を任せつつ、独自JSで横だけ補助 */
+.unified-table,
+.unified-table th,
+.unified-table td,
+.unified-table input,
+.unified-table button{
+  touch-action:auto !important;
+}
+
 </style>
 </head>
 <body>
@@ -1717,6 +1800,55 @@ if(sharedState){
   setNow();
   calculateOppositeShift();
 }
+
+
+(function(){
+  let sx=0, sy=0, startScrollX=0;
+  let mode=null; // null / "x" / "y"
+  let moved=false;
+
+  document.addEventListener("touchstart", function(e){
+    if(e.touches.length !== 1) return;
+    const t=e.touches[0];
+    sx=t.clientX;
+    sy=t.clientY;
+    startScrollX=window.scrollX;
+    mode=null;
+    moved=false;
+  }, {passive:true});
+
+  document.addEventListener("touchmove", function(e){
+    if(e.touches.length !== 1) return;
+    const t=e.touches[0];
+    const dx=t.clientX-sx;
+    const dy=t.clientY-sy;
+
+    if(mode===null){
+      if(Math.abs(dx)<7 && Math.abs(dy)<7) return;
+      mode = Math.abs(dx) > Math.abs(dy) * 1.15 ? "x" : "y";
+    }
+
+    if(mode==="x"){
+      moved=true;
+      window.scrollTo(startScrollX-dx, window.scrollY);
+      e.preventDefault();
+    }
+    // 縦方向と判定した場合はSafari標準スクロールに完全に任せる
+  }, {passive:false});
+
+  document.addEventListener("touchend", function(e){
+    mode=null;
+  }, {passive:true});
+
+  // 横スワイプ直後の誤タップ/入力フォーカスを防止
+  document.addEventListener("click", function(e){
+    if(moved){
+      e.preventDefault();
+      e.stopPropagation();
+      moved=false;
+    }
+  }, true);
+})();
 
 </script>
 </body>
