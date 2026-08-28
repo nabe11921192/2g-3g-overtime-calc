@@ -1114,6 +1114,27 @@ tr.process-end > td.merged-group-cell{
   }
 }
 
+
+/* ===== スマホ横スクロール操作改善 ===== */
+.unified-scroll{
+  overflow-x:scroll !important;
+  overflow-y:visible !important;
+  -webkit-overflow-scrolling:touch !important;
+  touch-action:pan-x pan-y !important;
+  overscroll-behavior-x:contain;
+}
+
+/* セル上からのスワイプをスクロールとして認識させる */
+.unified-table th,
+.unified-table td{
+  touch-action:pan-x pan-y !important;
+}
+
+/* 入力欄はタップ入力を維持しつつ、ドラッグは横スクロール可能に */
+.unified-table input{
+  touch-action:pan-x pan-y !important;
+}
+
 </style>
 </head>
 <body>
@@ -1690,6 +1711,14 @@ if(sharedState){
   setNow();
   calculateOppositeShift();
 }
+
+
+// iPhone Safari: 入力欄の上から横スワイプした時も表を横スクロール
+document.querySelectorAll(".unified-table input").forEach(el=>{
+  el.addEventListener("touchmove", function(e){
+    // preventDefault は呼ばず、Safari本来のスクロールへ渡す
+  }, {passive:true});
+});
 
 </script>
 </body>
