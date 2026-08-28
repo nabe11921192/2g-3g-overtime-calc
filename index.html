@@ -908,6 +908,12 @@ function trunc1(n){
   if(!Number.isFinite(n)) return "";
   return (Math.trunc((Number(n.toFixed(10)))*10)/10).toFixed(1);
 }
+
+function trunc2(n){
+  if(!Number.isFinite(n)) return "";
+  return (Math.trunc((Number(n.toFixed(10)))*100)/100).toFixed(2);
+}
+
 function round1(n){ return Math.round(n*10)/10; }
 
 function calculate(){
@@ -962,7 +968,7 @@ function calculate(){
       ? Math.max(0,target/displayRate-REGULAR_HOURS)
       : NaN;
 
-    otEl.textContent=Number.isFinite(overtime)?trunc1(overtime):"";
+    otEl.textContent=Number.isFinite(overtime)?trunc2(overtime):"";
     otEl.classList.toggle("positive",Number.isFinite(overtime)&&overtime>0);
   });
 }
@@ -1052,7 +1058,7 @@ function calculateOppositeShift(){
 
     if(Number.isFinite(rate) && rate>0 && Number.isFinite(oppositeProduction)){
       const overtime=Math.max(0, oppositeProduction/rate - REGULAR_HOURS);
-      outEl.textContent=trunc1(overtime);
+      outEl.textContent=trunc2(overtime);
     }else{
       outEl.textContent="";
     }
@@ -1100,7 +1106,7 @@ function calculateOppositeShift(){
       const outEl=document.querySelector(`.opp-overtime[data-i="${idx}"]`);
       if(Number.isFinite(rate) && rate>0 && Number.isFinite(target)){
         const overtime=Math.max(0,target/rate - REGULAR_HOURS);
-        outEl.textContent=trunc1(overtime);
+        outEl.textContent=trunc2(overtime);
       }else{
         outEl.textContent="";
       }
