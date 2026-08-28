@@ -236,6 +236,419 @@ tr.process-end > td.merged-group-cell{
   border-bottom:3px solid #4b5563 !important;
 }
 
+
+.main-area{
+  display:flex;
+  gap:14px;
+  align-items:flex-start;
+}
+.main-table-area{
+  flex:1 1 auto;
+  min-width:0;
+}
+.opposite-panel{
+  flex:0 0 260px;
+  background:#fff;
+}
+.opposite-title{
+  background:#285b86;
+  color:#fff;
+  font-weight:800;
+  text-align:center;
+  padding:9px 8px;
+  border-radius:8px 8px 0 0;
+}
+.opposite-table{
+  width:100%;
+  min-width:0 !important;
+  table-layout:fixed;
+  border-collapse:collapse;
+}
+.opposite-table th,
+.opposite-table td{
+  border:1px solid #9aa8b8;
+  height:46px;
+  padding:5px;
+  text-align:center;
+}
+.opposite-table th{
+  background:#dce7f5;
+  font-size:14px;
+}
+.opposite-input{
+  width:100%;
+  min-width:0;
+  height:36px;
+  border:0;
+  border-radius:5px;
+  background:#fff200;
+  text-align:center;
+  font-size:17px;
+  font-weight:700;
+  outline:none;
+}
+.opposite-input:focus{
+  box-shadow:inset 0 0 0 3px #1976d2;
+}
+.opposite-result{
+  font-size:17px;
+  font-weight:800;
+}
+.opposite-note{
+  margin-top:6px;
+  color:#667085;
+  font-size:11px;
+  line-height:1.45;
+}
+@media(max-width:760px){
+  .main-area{display:block}
+  .opposite-panel{
+    width:100%;
+    margin-top:12px;
+  }
+}
+
+
+.opposite-panel{
+  flex:0 0 430px;
+}
+.opposite-table th:nth-child(1){width:34%}
+.opposite-table th:nth-child(2){width:22%}
+.opposite-table th:nth-child(3){width:22%}
+.opposite-table th:nth-child(4){width:22%}
+.opposite-table tbody tr{
+  height:52px;
+}
+.opposite-table .proc{
+  font-size:14px;
+}
+@media(max-width:760px){
+  .opposite-panel{width:100%;flex:none}
+}
+
+
+/* 反対直：工程列なし、左表と縦位置を揃える */
+.opposite-table th:nth-child(1),
+.opposite-table th:nth-child(2),
+.opposite-table th:nth-child(3){width:33.333%}
+
+/* 左表は削除ボタン行＋項目名行の2段ヘッダーなので同じ高さを確保 */
+.opposite-title{
+  box-sizing:border-box;
+}
+.opposite-table thead tr:last-child{
+  height:52px;
+}
+.opposite-table tbody tr{
+  height:52px !important;
+}
+
+
+/* 反対直の罫線・行位置を左表に一致させる */
+.opposite-panel{
+  align-self:flex-start;
+}
+.opposite-table{
+  border-collapse:collapse;
+}
+.opposite-table thead tr:last-child{
+  height:52px !important;
+}
+.opposite-table thead th{
+  height:52px !important;
+  padding:7px 5px;
+}
+.opposite-table tbody tr{
+  height:52px !important;
+}
+.opposite-table tbody td{
+  height:52px !important;
+  padding:7px 5px;
+}
+.opposite-table tbody tr.process-end > td{
+  border-bottom:3px solid #4b5563 !important;
+}
+
+
+/* 反対直：画像のようにタイトルなし、左表の項目行と位置を揃える */
+.opposite-spacer{
+  height:48px;              /* 左側の削除ボタン行と同じ高さ */
+}
+.opposite-panel{
+  flex:0 0 300px;
+  background:transparent;
+}
+.opposite-table{
+  background:#fff;
+  border:2px solid #111;
+}
+.opposite-table thead tr{
+  height:52px !important;
+}
+.opposite-table thead th{
+  height:52px !important;
+  background:#dce7f5;
+  border:1px solid #9aa8b8;
+}
+.opposite-table tbody tr{
+  height:52px !important;
+}
+.opposite-table tbody td{
+  height:52px !important;
+  border:1px solid #9aa8b8;
+}
+.opposite-table tbody tr.process-end > td{
+  border-bottom:2px solid #111 !important;
+}
+/* 同一製品の2工程間は細い点線 */
+.opposite-table tbody tr:not(.process-end) > td{
+  border-bottom:1px dotted #8a8f98 !important;
+}
+.opposite-table tbody tr:not(.process-end) + tr > td{
+  border-top:0 !important;
+}
+.opposite-input{
+  background:#fff200;
+}
+.opp-production,
+.opp-overtime{
+  background:#fff;
+}
+
+
+/* ===== 左右の行高さを完全一致 ===== */
+.clear-head,
+.clear-head th{
+  height:48px !important;
+  min-height:48px !important;
+  box-sizing:border-box;
+}
+
+/* 左側の見出し */
+.table-card thead tr:last-child,
+.table-card thead tr:last-child th{
+  height:52px !important;
+  min-height:52px !important;
+  box-sizing:border-box;
+}
+
+/* 左側の全工程行 */
+#rows tr,
+#rows td{
+  height:55px !important;
+  min-height:55px !important;
+  box-sizing:border-box;
+}
+#rows td{
+  padding:4px 7px !important;
+  vertical-align:middle;
+}
+#rows .proc{
+  line-height:1.05 !important;
+}
+#rows .shared{
+  margin-top:2px !important;
+  line-height:1 !important;
+  font-size:10px !important;
+}
+
+/* 結合セル＝55px×2行 */
+#rows td[rowspan="2"]{
+  height:110px !important;
+  min-height:110px !important;
+}
+#rows td[rowspan="2"] .inp{
+  height:96px !important;
+  min-height:96px !important;
+}
+
+/* 反対直タイトルは左の削除ボタン行と同じ高さ */
+.opposite-title{
+  height:48px !important;
+  min-height:48px !important;
+  padding:0 8px !important;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-sizing:border-box;
+  border-radius:8px 8px 0 0;
+}
+
+/* 反対直の見出し */
+.opposite-table thead tr,
+.opposite-table thead th{
+  height:52px !important;
+  min-height:52px !important;
+  box-sizing:border-box;
+}
+
+/* 反対直の全工程行 */
+#oppRows tr,
+#oppRows td{
+  height:55px !important;
+  min-height:55px !important;
+  box-sizing:border-box;
+}
+#oppRows td{
+  padding:4px 5px !important;
+  vertical-align:middle;
+}
+#oppRows .opposite-input{
+  height:40px !important;
+}
+
+/* 工程区切り線を左右同じ位置に */
+#rows tr.process-end > td,
+#oppRows tr.process-end > td{
+  border-bottom:3px solid #4b5563 !important;
+}
+
+/* 同一製品2工程の中間線 */
+#rows tr:not(.process-end) > td:not([rowspan]),
+#oppRows tr:not(.process-end) > td{
+  border-bottom:1px dotted #8a8f98 !important;
+}
+
+
+.opposite-title{
+  position:relative;
+}
+.clear-opp-btn{
+  position:absolute;
+  right:6px;
+  top:5px;
+  height:38px;
+  min-width:92px;
+  padding:0 8px;
+  border:1px solid #c7d0da;
+  border-radius:7px;
+  background:#f7f9fb;
+  color:#475467;
+  font-size:12px;
+  font-weight:800;
+  cursor:pointer;
+}
+.clear-opp-btn:active{
+  background:#e7edf4;
+}
+
+
+.clear-all-btn{
+  background:#fff1f0 !important;
+  color:#b42318 !important;
+  border:1px solid #f3b4ae !important;
+}
+.save-status{
+  font-size:12px;
+  font-weight:700;
+  color:#1769aa;
+  min-width:70px;
+}
+
+
+/* ===== 左右の縦位置を再固定 ===== */
+:root{
+  --top-row-h:48px;
+  --header-row-h:52px;
+  --data-row-h:55px;
+}
+
+/* 左：削除ボタン行 */
+.clear-head,
+.clear-head th{
+  height:var(--top-row-h) !important;
+  min-height:var(--top-row-h) !important;
+  max-height:var(--top-row-h) !important;
+  padding:5px !important;
+  box-sizing:border-box !important;
+}
+
+/* 右：反対直タイトル行 */
+.opposite-title{
+  height:var(--top-row-h) !important;
+  min-height:var(--top-row-h) !important;
+  max-height:var(--top-row-h) !important;
+  padding:0 6px !important;
+  box-sizing:border-box !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  position:relative !important;
+  overflow:hidden !important;
+}
+.clear-opp-btn{
+  top:5px !important;
+  height:38px !important;
+  max-height:38px !important;
+  box-sizing:border-box !important;
+}
+
+/* 左右の項目見出し */
+.table-card thead tr:last-child,
+.table-card thead tr:last-child th,
+.opposite-table thead tr,
+.opposite-table thead th{
+  height:var(--header-row-h) !important;
+  min-height:var(--header-row-h) !important;
+  max-height:var(--header-row-h) !important;
+  box-sizing:border-box !important;
+  vertical-align:middle !important;
+}
+
+/* 左右のデータ行 */
+#rows tr,
+#oppRows tr{
+  height:var(--data-row-h) !important;
+  min-height:var(--data-row-h) !important;
+  max-height:var(--data-row-h) !important;
+}
+#rows td,
+#oppRows td{
+  height:var(--data-row-h) !important;
+  min-height:var(--data-row-h) !important;
+  max-height:var(--data-row-h) !important;
+  padding:4px 5px !important;
+  box-sizing:border-box !important;
+  vertical-align:middle !important;
+}
+
+/* 左の結合セルは2行分 */
+#rows td[rowspan="2"]{
+  height:calc(var(--data-row-h) * 2) !important;
+  min-height:calc(var(--data-row-h) * 2) !important;
+  max-height:calc(var(--data-row-h) * 2) !important;
+}
+#rows td[rowspan="2"] .inp{
+  height:96px !important;
+  min-height:96px !important;
+  max-height:96px !important;
+}
+
+/* 入力欄自体の高さも揃える */
+#rows .inp,
+#oppRows .opposite-input{
+  height:40px !important;
+  min-height:40px !important;
+  max-height:40px !important;
+  box-sizing:border-box !important;
+}
+
+/* 同一製品の中間線と工程末尾線を左右で同位置に */
+#rows tr:not(.process-end) > td:not([rowspan]),
+#oppRows tr:not(.process-end) > td{
+  border-bottom:1px dotted #8a8f98 !important;
+}
+#rows tr.process-end > td,
+#oppRows tr.process-end > td,
+#rows td.merged-group-cell{
+  border-bottom:3px solid #4b5563 !important;
+}
+
+
+.opposite-panel{
+  will-change:transform;
+}
+
 </style>
 </head>
 <body>
@@ -248,12 +661,17 @@ tr.process-end > td.merged-group-cell{
       <button id="nowBtn" class="nowbtn" type="button">現在時刻</button>
     </div>
     <span class="hint">黄色欄を入力すると自動で更新します</span>
+    <button id="saveAllBtn" class="nowbtn" type="button">保存</button>
+    <button id="clearAllBtn" class="nowbtn clear-all-btn" type="button">一括削除</button>
+    <span id="saveStatus" class="save-status" aria-live="polite"></span>
   </div>
 
-  <div class="table-card">
-    <div class="scroll">
-      <table>
-        <thead>
+  <div class="main-area">
+    <div class="main-table-area">
+      <div class="table-card">
+        <div class="scroll">
+          <table>
+            <thead>
           <tr class="clear-head">
             <th></th>
             <th><button type="button" class="clear-col-btn" data-clear="current">削除</button></th>
@@ -273,8 +691,28 @@ tr.process-end > td.merged-group-cell{
             <th>残業</th>
           </tr>
         </thead>
-        <tbody id="rows"></tbody>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="opposite-panel">
+      <div class="opposite-title">
+        <span>反対直</span>
+        <button type="button" id="clearOppRate" class="clear-opp-btn">出来高を削除</button>
+      </div>
+      <table class="opposite-table">
+        <thead>
+          <tr>
+            <th>出来高</th>
+            <th>生産数</th>
+            <th>残業</th>
+          </tr>
+        </thead>
+        <tbody id="oppRows"></tbody>
       </table>
+      <div class="opposite-note">出来高・生産数を入力すると、工程ごとの残業時間を自動計算します。</div>
     </div>
   </div>
 
@@ -458,12 +896,256 @@ document.querySelectorAll(".clear-col-btn").forEach(btn=>{
     const type=btn.dataset.clear;
     document.querySelectorAll("." + type).forEach(el=>el.value="");
     calculate();
+    calculateOppositeShift();
+    saveState(false);
   });
 });
 
-document.querySelectorAll(".inp").forEach(el=>el.addEventListener("input",calculate));
-calcTime.addEventListener("input",calculate);
-setNow();
+
+const oppRows=document.getElementById("oppRows");
+
+let oppHtml="";
+for(let i=0;i<items.length;i++){
+  const x=items[i];
+  const nextSameGroup = x.group && i < items.length-1 && items[i+1].group === x.group;
+  const isProcessEnd = !x.group || !nextSameGroup;
+
+  oppHtml += `<tr class="${isProcessEnd ? 'process-end' : ''}">
+    <td><input class="opposite-input opp-rate" data-i="${i}" inputmode="decimal"></td>
+    <td class="opposite-result opp-production" data-i="${i}"></td>
+    <td class="opposite-result opp-overtime" data-i="${i}"></td>
+  </tr>`;
+}
+oppRows.innerHTML=oppHtml;
+
+function getPlanForIndex(i){
+  const item=items[i];
+
+  if(item.group){
+    const groupStart = items.findIndex(x=>x.group===item.group);
+    const planEl=document.querySelector(`.plan[data-i="${groupStart}"]`);
+    return planEl ? num(planEl) : NaN;
+  }
+
+  const planEl=document.querySelector(`.plan[data-i="${i}"]`);
+  return planEl ? num(planEl) : NaN;
+}
+
+function getShiftProductionForIndex(i){
+  const item=items[i];
+
+  if(item.group){
+    const groupStart = items.findIndex(x=>x.group===item.group);
+    const shiftEl=document.querySelector(`.shift[data-i="${groupStart}"]`);
+    return shiftEl ? num(shiftEl) : NaN;
+  }
+
+  const shiftEl=document.querySelector(`.shift[data-i="${i}"]`);
+  return shiftEl ? num(shiftEl) : NaN;
+}
+
+function calculateOppositeShift(){
+  items.forEach((item,i)=>{
+    const rateEl=document.querySelector(`.opp-rate[data-i="${i}"]`);
+    const prodEl=document.querySelector(`.opp-production[data-i="${i}"]`);
+    const outEl=document.querySelector(`.opp-overtime[data-i="${i}"]`);
+
+    const rate=parseFloat(rateEl.value);
+    const plan=getPlanForIndex(i);
+    const currentShiftProd=getShiftProductionForIndex(i);
+
+    let oppositeProduction=NaN;
+
+    if(Number.isFinite(plan) && Number.isFinite(currentShiftProd)){
+      oppositeProduction=Math.max(0, plan-currentShiftProd);
+      prodEl.textContent=Math.round(oppositeProduction);
+    }else{
+      prodEl.textContent="";
+    }
+
+    if(Number.isFinite(rate) && rate>0 && Number.isFinite(oppositeProduction)){
+      // 反対直の残業＝反対直生産数 ÷ 手入力出来高 − 定時内実働時間
+      const overtime=Math.max(0, oppositeProduction/rate - REGULAR_HOURS);
+      outEl.textContent=trunc1(overtime);
+    }else{
+      outEl.textContent="";
+    }
+  });
+}
+
+
+
+const STORAGE_KEY = "2g3g_overtime_calc_v1";
+
+function collectState(){
+  const state = {
+    calcTime: calcTime.value,
+    main: {},
+    oppositeRate: {}
+  };
+
+  document.querySelectorAll(".current,.plan,.shift").forEach(el=>{
+    state.main[`${el.classList.contains("current")?"current":el.classList.contains("plan")?"plan":"shift"}_${el.dataset.i}`] = el.value;
+  });
+
+  document.querySelectorAll(".opp-rate").forEach(el=>{
+    state.oppositeRate[el.dataset.i] = el.value;
+  });
+
+  return state;
+}
+
+function saveState(showMessage=true){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(collectState()));
+    if(showMessage){
+      const s=document.getElementById("saveStatus");
+      s.textContent="保存しました";
+      setTimeout(()=>{ s.textContent=""; },1800);
+    }
+  }catch(e){}
+}
+
+function restoreState(){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);
+    if(!raw) return false;
+    const state=JSON.parse(raw);
+
+    if(state.calcTime) calcTime.value=state.calcTime;
+
+    if(state.main){
+      document.querySelectorAll(".current,.plan,.shift").forEach(el=>{
+        const key=`${el.classList.contains("current")?"current":el.classList.contains("plan")?"plan":"shift"}_${el.dataset.i}`;
+        if(Object.prototype.hasOwnProperty.call(state.main,key)){
+          el.value=state.main[key] ?? "";
+        }
+      });
+    }
+
+    if(state.oppositeRate){
+      document.querySelectorAll(".opp-rate").forEach(el=>{
+        if(Object.prototype.hasOwnProperty.call(state.oppositeRate,el.dataset.i)){
+          el.value=state.oppositeRate[el.dataset.i] ?? "";
+        }
+      });
+    }
+
+    calculate();
+    calculateOppositeShift();
+    return true;
+  }catch(e){
+    return false;
+  }
+}
+
+function clearAllValues(){
+  document.querySelectorAll(".current,.plan,.shift,.opp-rate").forEach(el=>{
+    el.value="";
+  });
+
+  localStorage.removeItem(STORAGE_KEY);
+  calculate();
+  calculateOppositeShift();
+
+  const s=document.getElementById("saveStatus");
+  s.textContent="全入力を削除しました";
+  setTimeout(()=>{ s.textContent=""; },1800);
+}
+
+document.getElementById("saveAllBtn").addEventListener("click",()=>saveState(true));
+document.getElementById("clearAllBtn").addEventListener("click",clearAllValues);
+
+document.getElementById("clearOppRate").addEventListener("click",()=>{
+  document.querySelectorAll(".opp-rate").forEach(el=>el.value="");
+  calculateOppositeShift();
+  saveState(false);
+});
+
+document.querySelectorAll(".opp-rate").forEach(el=>{
+  el.addEventListener("input",()=>{
+    calculateOppositeShift();
+    saveState(false);
+  });
+});
+
+document.querySelectorAll(".inp").forEach(el=>el.addEventListener("input",()=>{
+  calculate();
+  calculateOppositeShift();
+  saveState(false);
+}));
+calcTime.addEventListener("input",()=>{
+  calculate();
+  saveState(false);
+});
+
+if(!restoreState()){
+  setNow();
+  calculateOppositeShift();
+}
+
+function syncOppositeRows(){
+  const leftTable = document.querySelector(".table-card table");
+  const rightPanel = document.querySelector(".opposite-panel");
+  const rightTitle = document.querySelector(".opposite-title");
+  const leftHeaderRows = document.querySelectorAll(".table-card thead tr");
+  const rightHeaderRow = document.querySelector(".opposite-table thead tr");
+  const leftRows = document.querySelectorAll("#rows tr");
+  const rightRows = document.querySelectorAll("#oppRows tr");
+
+  if(!leftTable || !rightPanel || !rightTitle || leftHeaderRows.length < 2 || !rightHeaderRow) return;
+
+  // 左表の先頭（削除ボタン行）と右側の先頭を完全に揃える
+  const leftTop = leftTable.getBoundingClientRect().top;
+  const panelTop = rightPanel.getBoundingClientRect().top;
+  const topDiff = leftTop - panelTop;
+  if(Math.abs(topDiff) > 0.5){
+    rightPanel.style.transform = `translateY(${topDiff}px)`;
+  }
+
+  // 左の削除ボタン行の実寸を「反対直」タイトルへ
+  const clearH = leftHeaderRows[0].getBoundingClientRect().height;
+  rightTitle.style.height = `${clearH}px`;
+  rightTitle.style.minHeight = `${clearH}px`;
+  rightTitle.style.maxHeight = `${clearH}px`;
+
+  // 左の項目見出しの実寸を右見出しへ
+  const headH = leftHeaderRows[1].getBoundingClientRect().height;
+  rightHeaderRow.style.height = `${headH}px`;
+  rightHeaderRow.querySelectorAll("th").forEach(th=>{
+    th.style.height = `${headH}px`;
+    th.style.minHeight = `${headH}px`;
+    th.style.maxHeight = `${headH}px`;
+  });
+
+  // 各工程行を1行ずつ左表の実寸に同期
+  leftRows.forEach((row,i)=>{
+    const rr = rightRows[i];
+    if(!rr) return;
+    const h = row.getBoundingClientRect().height;
+    rr.style.height = `${h}px`;
+    rr.style.minHeight = `${h}px`;
+    rr.style.maxHeight = `${h}px`;
+    rr.querySelectorAll("td").forEach(td=>{
+      td.style.height = `${h}px`;
+      td.style.minHeight = `${h}px`;
+      td.style.maxHeight = `${h}px`;
+    });
+  });
+}
+
+window.addEventListener("load",()=>{
+  requestAnimationFrame(()=>requestAnimationFrame(syncOppositeRows));
+});
+window.addEventListener("resize",()=>{
+  requestAnimationFrame(syncOppositeRows);
+});
+if(window.visualViewport){
+  window.visualViewport.addEventListener("resize",()=>{
+    requestAnimationFrame(syncOppositeRows);
+  });
+}
+
 </script>
 </body>
 </html>
